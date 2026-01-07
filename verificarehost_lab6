@@ -1,0 +1,27 @@
+#!/bin/bash
+
+verifica_asociere() {
+    ip=$1
+    host=$2
+    dns_server=$3
+
+    lookup=$(nslookup "$host" "$dns_server" 2>/dev/null \
+        | grep 'Address: ' \
+        | tail -n 1 \
+        | awk '{print $2}')
+
+    [[ -z "$lookup" ]] && return
+
+    if [[ "$lookup" != "$ip" ]]; then
+        echo "$lookup vs $ip"
+        echo "Bogus IP for <$host>!"
+    fi
+}
+
+# verificare parametri
+if [ $# -ne 3 ]; then
+    echo "Utilizare: $0 <hostname> <ip> <dns_server>"
+    exit 1
+fi
+
+verifica_asociere "$2" "$1" "$3"
